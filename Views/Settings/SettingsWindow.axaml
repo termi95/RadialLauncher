@@ -1,0 +1,26 @@
+<Window xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="clr-namespace:RadialLauncher.Controls;assembly=RadialLauncher"
+    x:Class="RadialLauncher.Views.Settings.SettingsWindow"
+    Title="Ustawienia"
+    Icon="avares://RadialLauncher/Assets/rate.png"
+    Width="500" Height="400">
+
+    <TabControl>
+        <TabItem Header="Skróty">
+            <StackPanel Margin="10">
+                <TextBlock Text="Tutaj będą ustawienia skrótów" />
+            </StackPanel>
+        </TabItem>
+        <TabItem Header="Ustawienia skrótów">
+            <StackPanel Margin="12" Spacing="8">
+                <TextBlock Text="Otwórz radial" FontWeight="SemiBold" />
+                <controls:HotkeyPicker x:Name="OpenRadialPicker"/>
+
+                <TextBlock Text="Zamknij aplikację" Margin="0,12,0,0" FontWeight="SemiBold" />
+                <controls:HotkeyPicker x:Name="CloseApp"/>
+
+            </StackPanel>
+        </TabItem>
+    </TabControl>
+</Window>

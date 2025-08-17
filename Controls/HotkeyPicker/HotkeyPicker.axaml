@@ -1,0 +1,24 @@
+<UserControl
+    x:Class="RadialLauncher.Controls.HotkeyPicker"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <UserControl.Styles>
+    <!-- Styl hover dla wewnętrznego Borderu -->
+      <Style Selector="Border#HotkeyBox:pointerover">
+        <Setter Property="BorderBrush" Value="DodgerBlue"/>
+        <Setter Property="BorderThickness" Value="1"/>
+        <Setter Property="Cursor" Value="Hand"/>
+        <Setter Property="ToolTip.Tip" Value="Podwójne kliknięcie = zmiana skrótu"/>
+      </Style>
+    </UserControl.Styles>
+
+
+  <Border x:Name="HotkeyBox" Padding="8" CornerRadius="8" Background="#202020">
+    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <Border Padding="8" CornerRadius="8" Background="#2A2A2A">
+          <TextBlock x:Name="Label" Text="(brak)" VerticalAlignment="Center"/>
+        </Border>
+    </StackPanel>
+  </Border>
+</UserControl>
