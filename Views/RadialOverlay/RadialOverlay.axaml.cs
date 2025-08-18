@@ -3,13 +3,16 @@ using Avalonia.Controls;
 using Avalonia.Controls.Shapes;
 using Avalonia.Input;
 using Avalonia.Media;
+using Avalonia.Media.Imaging;
+using RadialLauncher.Models;
+using RadialLauncher.Services;
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 
 namespace RadialLauncher.Views.RadialOverlay;
 
-public record RadialItem(string Title, string Exec, string? Args = null);
 
 public partial class RadialOverlay : Window
 {
@@ -19,14 +22,7 @@ public partial class RadialOverlay : Window
     private double _outerRadius;
     private double _innerRadius;
 
-    private List<RadialItem> _items = new()
-    {
-        new("VS Code", "code"),
-        new("Terminal", GetTerminal(), OperatingSystem.IsMacOS() ? "-a Terminal" : null),
-        new("Przeglądarka", GetBrowser()),
-        new("Pliki", GetFiles()),
-        new("VS Code", "code")
-    };
+    private List<AppLink> _items = SettingsService.config!.Apps;
 
     public RadialOverlay()
     {
@@ -86,12 +82,12 @@ public partial class RadialOverlay : Window
         double overlap = (n == 1) ? 0.0 : Math.Min(0.012, step * 0.06);
         const double eps360 = 1e-4; // by uniknąć szwu przy 360°
 
-        // ===== WYCI NKI =====
+        // ===== WYCINKI =====
         for (int i = 0; i < n; i++)
         {
             double start, end;
 
-            if (n == 1)
+            if (n < 2)
             {
                 start = -Math.PI / 2;
                 end = start + 2 * Math.PI - eps360; // „pełny” pierścień bez szwu
@@ -99,10 +95,10 @@ public partial class RadialOverlay : Window
             else
             {
                 start = -Math.PI / 2 + i * step - overlap;
-                end   = -Math.PI / 2 + (i + 1) * step + overlap;
+                end = -Math.PI / 2 + (i + 1) * step + overlap;
             }
 
-            var slice = new Path
+            var slice = new Avalonia.Controls.Shapes.Path
             {
                 Data = CreateDonutSliceGeometry(cx, cy, _innerRadius, _outerRadius, start, end),
                 Fill = new SolidColorBrush(Color.FromArgb(190, 60, 60, 70)),
@@ -119,7 +115,7 @@ public partial class RadialOverlay : Window
             {
                 if (e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
                 {
-                    var item = (RadialItem)slice.Tag!;
+                    var item = (AppLink)slice.Tag!;
                     Launch(item);
                     Hide();
                 }
@@ -133,19 +129,40 @@ public partial class RadialOverlay : Window
             var lx = cx + labelR * Math.Cos(mid);
             var ly = cy + labelR * Math.Sin(mid);
 
-            var tb = new TextBlock
+            var icon = _items[i].Icon;                
+            const double iconSize = 44; // dostosuj
+            if (!string.IsNullOrEmpty(icon))
             {
-                Text = _items[i].Title,
-                FontSize = font,
-                Foreground = Brushes.White,
-                TextAlignment = TextAlignment.Center
-            };
+                var img = new Image
+                {
+                    Source = Base64ToImage(icon),
+                    Width = iconSize,
+                    Height = iconSize,
+                    Stretch = Stretch.Uniform
+                };
+                // ikona lekko wyżej, żeby pod nią zmieścił się napis
+                Canvas.SetLeft(img, lx - iconSize / 2.0);
+                Canvas.SetTop(img, ly - iconSize / 2.0 - 14); // -14 = podniesienie
+                _root.Children.Add(img);
+            }
 
-            TruncateToWidth(tb, Width * 0.28);
-            tb.Measure(Size.Infinity);
-            Canvas.SetLeft(tb, lx - tb.DesiredSize.Width / 2.0);
-            Canvas.SetTop(tb, ly - tb.DesiredSize.Height / 2.0);
-            _root.Children.Add(tb);
+            var name = _items[i].Name;
+            if (!string.IsNullOrEmpty(name))
+            {
+                var tb = new TextBlock
+                {
+                    Text = name,
+                    FontSize = font,
+                    Foreground = Brushes.White,
+                    TextAlignment = TextAlignment.Center
+                };
+
+                TruncateToWidth(tb, Width * 0.28);
+                tb.Measure(Size.Infinity);
+                Canvas.SetLeft(tb, lx - tb.DesiredSize.Width / 2.0);
+                Canvas.SetTop(tb, ly - tb.DesiredSize.Height / 2.0);
+                _root.Children.Add(tb);
+            }        
         }
 
         // ===== OBRYS ZEWNĘTRZNY (opcjonalny) =====
@@ -207,13 +224,13 @@ public partial class RadialOverlay : Window
         return sg;
     }
 
-    private static void Launch(RadialItem item)
+    private static void Launch(AppLink item)
     {
         try
         {
             var psi = new ProcessStartInfo
             {
-                FileName = item.Exec,
+                FileName = item.Path,
                 UseShellExecute = true
             };
             if (!string.IsNullOrWhiteSpace(item.Args))
@@ -252,18 +269,13 @@ public partial class RadialOverlay : Window
         }
     }
 
-    private static string GetTerminal()
-        => OperatingSystem.IsWindows() ? "wt.exe"
-         : OperatingSystem.IsMacOS() ? "open"
-         : "x-terminal-emulator";
+     public Bitmap Base64ToImage(string base64String)
+    {
+        byte[] bytes = Convert.FromBase64String(base64String);
 
-    private static string GetBrowser()
-        => OperatingSystem.IsWindows() ? "msedge.exe"
-         : OperatingSystem.IsMacOS() ? "open"
-         : "xdg-open";
-
-    private static string GetFiles()
-        => OperatingSystem.IsWindows() ? "explorer.exe"
-         : OperatingSystem.IsMacOS() ? "open"
-         : "xdg-open";
+        using (MemoryStream ms = new MemoryStream(bytes))
+        {
+            return new Bitmap(ms); 
+        }
+    }
 }
