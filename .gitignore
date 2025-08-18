@@ -1,0 +1,65 @@
+# Build outputs
+bin/
+obj/
+out/
+*.exe
+*.dll
+*.app
+*.appx
+*.msix
+*.msixbundle
+*.log
+*.pdb
+
+# Avalonia XAML compiled files
+*.g.cs
+*.g.i.cs
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# IDE configs
+.vscode/
+.idea/
+*.DotSettings.user
+
+# Rider & ReSharper
+.idea/
+*.sln.iml
+
+# Visual Studio cache
+.vs/
+*.dbmdl
+
+# NuGet
+*.nupkg
+*.snupkg
+project.lock.json
+project.fragment.lock.json
+artifacts/
+
+# Avalonia designer cache
+*.axaml.cache
+*.axaml.cs
+
+# OS specific
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Other
+*.swp
+*.tmp
+*.bak
+*.old
+
+# Configs generated at runtime
+RadialLauncher.config.json
+RadialLauncher.settings.json
