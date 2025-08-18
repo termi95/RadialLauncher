@@ -1,4 +1,0 @@
-LogHost: Initializing to normal mode (.cctor)
-RadialLauncher Error: 0 : [UNHANDLED] System.Exception: Settings.json was not found in application Folder
-   at RadialLauncher.Services.SettingsService.LoadConfig() in c:\Users\A.Sokolowski\RadialLauncher\Services\SettingsService.cs:line 16
-   at RadialLauncher.Program.Main(String[] args) in c:\Users\A.Sokolowski\RadialLauncher\Program.cs:line 38
