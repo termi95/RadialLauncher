@@ -1,15 +1,37 @@
-<Window xmlns="https://github.com/avaloniaui"
+<Window
+	xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="clr-namespace:RadialLauncher.Controls;assembly=RadialLauncher"
     x:Class="RadialLauncher.Views.Settings.SettingsWindow"
+    xmlns:vm="using:RadialLauncher.ViewModels"
+    x:DataType="vm:AppLinksViewModel"
     Title="Ustawienia"
     Icon="avares://RadialLauncher/Assets/rate.png"
     Width="500" Height="400">
 
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE,
+            to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+		<vm:AppLinksViewModel/>
+    </Design.DataContext>
+
     <TabControl>
         <TabItem Header="Skróty">
-            <StackPanel Margin="10">
-                <TextBlock Text="Tutaj będą ustawienia skrótów" />
+            <StackPanel Margin="20">
+				<DataGrid Margin="20" ItemsSource="{Binding Links}"
+                      IsReadOnly="True"
+                      CanUserReorderColumns="True"
+                      CanUserResizeColumns="True"
+                      CanUserSortColumns="False"
+                      GridLinesVisibility="All"
+                      BorderThickness="1" BorderBrush="Gray">
+					<DataGrid.Columns>
+						<DataGridTextColumn Header="Name"  Binding="{Binding Name}"/>
+						<DataGridTextColumn Header="Hotkey"  Binding="{Binding Hotkey}"/>
+						<DataGridCheckBoxColumn Header="Icon" Binding="{Binding IsIconSet}" />
+						<DataGridCheckBoxColumn Header="Args" Binding="{Binding IsArgsSet}" />
+					</DataGrid.Columns>
+				</DataGrid>
             </StackPanel>
         </TabItem>
         <TabItem Header="Ustawienia skrótów">
