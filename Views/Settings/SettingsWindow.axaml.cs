@@ -1,7 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using RadialLauncher.Services;
-using RadialLauncher.ViewModels;
 using System.Collections.Generic;
 
 namespace RadialLauncher.Views.Settings
@@ -12,7 +11,6 @@ namespace RadialLauncher.Views.Settings
         public SettingsWindow()
         {
             InitializeComponent();
-            DataContext = new AppLinksViewModel();
             LoadHotkeys();
         }
         private void LoadHotkeys()
